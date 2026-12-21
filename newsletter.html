@@ -432,9 +432,9 @@
         `<td ${x || ''} width="${w}" height="${h}" style="height:${h}px;background-color:#e9e9e9;${u ? `background-image:url(${esc(u)});` : ''}background-size:cover;background-position:center center;background-repeat:no-repeat;border:2px solid #ffffff;font-size:0;line-height:0;">&nbsp;</td>`;
       const R = {
         news: i =>
-          `<tr><td style="padding:16px 0;border-bottom:1px solid #e6e6e6;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${chip(i.tag)}${lab(i.date, '#d4121c')}</tr></table><div style="${O}font-size:18px;line-height:23px;font-weight:700;margin:6px 0 5px;">${i.img ? `<img src="${esc(i.img)}" alt="" width="100%" style="display:block;width:100%;height:auto;border-radius:4px;margin:4px 0 10px;">` : ''}${lnk(i.url, esc(i.title), 'color:#111111;font-weight:700;text-decoration:none;')}</div><div style="${F}font-size:14px;line-height:22px;color:#555555;">${nl(i.desc)}</div><div style="${F}font-size:13px;margin-top:8px;">${ul(i.url, 'Lire l’article')}</div></td></tr>`,
+          `<tr><td style="padding:16px 0;border-bottom:1px solid #e6e6e6;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${chip(i.tag)}${lab(i.date, '#d4121c')}</tr></table><div style="${O}font-size:18px;line-height:23px;font-weight:700;margin:6px 0 5px;">${i.img ? `<img src="${esc(i.img)}" alt="" width="100%" style="display:block;width:100%;height:auto;border-radius:4px;margin:4px 0 10px;">` : ''}${lnk(i.url, esc(i.title), 'color:#111111;font-weight:700;text-decoration:none;')}</div><div style="${F}font-size:14px;line-height:22px;color:#555555;">${nl(i.desc)}</div>${i.url ? `<div style="${F}font-size:13px;margin-top:8px;">${ul(i.url, 'Lire l’article')}</div>` : ''}</td></tr>`,
         events: i =>
-          `<tr><td style="padding:16px 0;border-bottom:1px solid #e6e6e6;"><table ${TB}><tr><td width="62" style="vertical-align:top;"><table role="presentation" width="56" cellpadding="0" cellspacing="0" border="0" style="background-color:#111111;border-top:4px solid #f5c400;"><tr><td align="center" style="padding:6px 0 7px;"><div style="${F}font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#f5c400;">${esc(i.dow)}</div><div style="${O}font-size:26px;line-height:28px;font-weight:700;color:#ffffff;">${esc(i.day)}</div><div style="${F}font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#cccccc;">${esc(i.mon)}</div></td></tr></table></td><td style="padding-left:14px;vertical-align:top;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${chip(i.tag)}${lab(i.meta, '#888888')}</tr></table><div style="${O}font-size:17px;line-height:22px;font-weight:700;margin:6px 0 4px;">${lnk(i.url, esc(i.title), 'color:#111111;font-weight:700;text-decoration:none;')}</div><div style="${F}font-size:13.5px;line-height:21px;color:#555555;">${nl(i.desc)}</div><div style="${F}font-size:12px;color:#999999;margin-top:6px;">${esc(i.pub)} · ${ul(i.url, 'Détails &amp; inscription')}</div></td>${i.img ? `<td width="96" align="right" style="padding-left:12px;vertical-align:top;"><img src="${esc(i.img)}" alt="" width="96" style="display:block;width:96px;height:auto;border:0;border-radius:4px;"></td>` : ''}</tr></table></td></tr>`,
+          `<tr><td style="padding:16px 0;border-bottom:1px solid #e6e6e6;"><table ${TB}><tr><td width="62" style="vertical-align:top;"><table role="presentation" width="56" cellpadding="0" cellspacing="0" border="0" style="background-color:#111111;border-top:4px solid #f5c400;"><tr><td align="center" style="padding:6px 0 7px;"><div style="${F}font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#f5c400;">${esc(i.dow)}</div><div style="${O}font-size:26px;line-height:28px;font-weight:700;color:#ffffff;">${esc(i.day)}</div><div style="${F}font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#cccccc;">${esc(i.mon)}</div></td></tr></table></td><td style="padding-left:14px;vertical-align:top;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${chip(i.tag)}${lab(i.meta, '#888888')}</tr></table><div style="${O}font-size:17px;line-height:22px;font-weight:700;margin:6px 0 4px;">${lnk(i.url, esc(i.title), 'color:#111111;font-weight:700;text-decoration:none;')}</div><div style="${F}font-size:13.5px;line-height:21px;color:#555555;">${nl(i.desc)}</div><div style="${F}font-size:12px;color:#999999;margin-top:6px;">${i.url ? `${esc(i.pub)} · ${ul(i.url, 'Détails &amp; inscription')}` : ''}</div></td>${i.img ? `<td width="96" align="right" style="padding-left:12px;vertical-align:top;"><img src="${esc(i.img)}" alt="" width="96" style="display:block;width:96px;height:auto;border:0;border-radius:4px;"></td>` : ''}</tr></table></td></tr>`,
         albums: i => {
           const m = (i.imgs || '')
               .split('\n')
@@ -573,9 +573,9 @@ ${BAR}</table>`;
         text: ['body*'],
       };
       const FX = {
-        news: ['tag', 'date', 'url'],
-        events: ['tag', 'dow', 'day', 'mon', 'pub', 'url'],
-        albums: ['date', 'count', 'url'],
+        news: [],
+        events: [],
+        albums: [],
         rdv: ['kicker', 'url', 'btn'],
         text: [],
       };
@@ -769,7 +769,9 @@ ${BAR}</table>`;
               .map((item, i) => shopCard(current.id, item, i))
               .join('') ||
               `<p>${loading ? 'Chargement…' : current.id === 'events' ? 'Aucun événement à venir sur le site.' : 'Rien de récent sur le site.'}</p>`) +
-            button('create', '+ Écrire le mien', 'button', `data-type="${current.id}"`)
+            (current.id === 'albums'
+              ? ''
+              : button('create', '+ Écrire le mien', 'button', `data-type="${current.id}"`))
           : screens[current.id]();
 
         $('#screen').className = current.id === 'result' ? 'wide' : '';
@@ -777,7 +779,7 @@ ${BAR}</table>`;
         $('#footer').innerHTML =
           (step ? button('back', '‹ Retour') : '<span></span>') +
           (current.id === 'result'
-            ? button('copy', '✓ Copier la newsletter', 'button primary')
+            ? button('copy', 'Copier la newsletter', 'button') + button('campaign', '✉ Créer la campagne', 'button primary')
             : button('next', step ? '✓ Valider et continuer' : 'Commencer ›', 'button primary'));
 
         if (shop) choices(current.id).forEach(item => loadPhotos(current.id, item));
@@ -786,28 +788,49 @@ ${BAR}</table>`;
           $('#preview').srcdoc = `<body style="margin:0;display:flow-root;overflow:hidden">${build()}`;
       }
 
-      /** Cherche les photos disponibles sur la page d'un contenu (une seule fois). */
+      // Images du site qui ne sont jamais des photos de contenu.
+      const BLOCKED = ['/PHOTO/31339/682446.jpg'];
+      const isPhoto = url => !!url && !/logo/i.test(url) && !BLOCKED.some(part => url.includes(part));
+
+      /**
+       * Photos d'un album : uniquement celles de son dossier (/PHOTO/<dossier>/).
+       * Le dossier retenu est celui de l'image mise en avant, sinon le plus fourni de la page.
+       */
+      function albumPhotos(html, cover) {
+        const folders = {};
+        const urls =
+          html.match(
+            /https:\/\/cdn\.pepsup\.com\/resources\/images\/[^"'\s)<>]+?\/PHOTO\/\d+\/\d+\.jpe?g/gi,
+          ) || [];
+        for (const url of new Set(urls.filter(isPhoto))) {
+          (folders[url.split('/').at(-2)] ??= []).push(url);
+        }
+        const own = isPhoto(cover) && folders[cover.split('/').at(-2)];
+        if (own?.length) return own;
+        return Object.values(folders).sort((a, b) => b.length - a.length)[0] || [];
+      }
+
+      /** Charge une seule fois les photos d'un contenu du site. */
       function loadPhotos(type, item) {
         item.loading ??= (async () => {
-          let found = [];
+          let cover = item.img;
+          let html = '';
           try {
-            const html = item.url ? await get(item.url, true) : '';
-            const cover = new DOMParser()
+            if (item.url && (type === 'albums' || !cover)) html = await get(item.url, true);
+            cover ||= new DOMParser()
               .parseFromString(html, 'text/html')
               .querySelector('meta[property="og:image"]')?.content;
-            const images = (
-              html.match(/https:\/\/cdn\.pepsup\.com\/resources\/images\/[^"'\s)<>]+?\.(jpe?g|png)/gi) || []
-            ).filter(url => (type === 'albums' ? url.includes('/PHOTO/') : !/logo/i.test(url)));
-            found = type === 'albums' ? images : [cover, ...images];
           } catch {
-            // Page inaccessible : on garde les images déjà connues.
+            // Page inaccessible : on garde l'image déjà connue.
           }
-          item.photos = [...new Set([item.img, ...found].filter(Boolean))];
           if (type === 'albums') {
-            item.count = item.photos.length || item.count;
+            item.photos = albumPhotos(html, cover);
+            item.count = item.photos.length || '';
             item.imgs ||= item.photos.slice(0, 3).join('\n');
-          } else if (!item.photoChosen) {
-            item.img = item.photos[0] || '';
+          } else {
+            // Actualités et événements : l'image mise en avant, ou rien.
+            item.photos = isPhoto(cover) ? [cover] : [];
+            if (!item.photoChosen) item.img = item.photos[0] || '';
           }
           render();
         })();
@@ -815,17 +838,29 @@ ${BAR}</table>`;
       }
 
       const picksOf = (type, item) =>
-        (type === 'albums' ? item.imgs : item.img)?.split('\n').filter(Boolean) || [];
+        (type === 'albums' ? item.imgs : item.img)?.split('\n').filter(isPhoto) || [];
 
       function thumbnail(type, item) {
         const url = picksOf(type, item)[0] || item.photos?.[0];
         return url ? `<img class="thumb" src="${esc(url)}" alt="">` : '<span class="thumb">Sans photo</span>';
       }
 
+      /** Remplit la pastille de date d'un événement saisi à la main. */
+      function setDate(event) {
+        const date = new Date(event.when + 'T00:00');
+        const part = options => date.toLocaleDateString('fr-FR', options).replace('.', '');
+        Object.assign(event, {
+          dow: part({ weekday: 'short' }),
+          day: date.getDate(),
+          mon: part({ month: 'short' }),
+        });
+      }
+
       /** Fiche d'un contenu, présentée étape par étape. Rien n'est modifié sans validation. */
       function edit(type, item, isNew = false) {
         const dialog = $('#editor');
-        const hasPhotos = ['news', 'events', 'albums'].includes(type);
+        const hasPhotos = ['news', 'events', 'albums'].includes(type) && !!item.url;
+        const needsDate = type === 'events' && !item.url;
         const draft = { ...item };
         let picks = picksOf(type, item);
         let page = 0;
@@ -836,7 +871,14 @@ ${BAR}</table>`;
           return `<label>${LB[name]}${key.endsWith('*') ? `<textarea name="${name}" rows="5">${value}</textarea>` : `<input name="${name}" value="${value}">`}</label>`;
         };
         const pages = [
-          { name: 'Le texte', html: FM[type].map(input).join('') },
+          {
+            name: 'Le texte',
+            html:
+              FM[type].map(input).join('') +
+              (needsDate
+                ? `<label>Date<input type="date" name="when" value="${draft.when || ''}" required></label>`
+                : ''),
+          },
           hasPhotos && {
             name: type === 'albums' ? 'Les photos' : 'La photo',
             html: '<div id="gallery"></div>',
@@ -860,7 +902,7 @@ ${BAR}</table>`;
           box.innerHTML = `<p class="lead">${
             album
               ? 'Choisissez jusqu’à 3 photos. ★ désigne la grande photo mise en avant.'
-              : 'Touchez la photo à afficher, ou gardez « Sans photo ».'
+              : 'Afficher l’image mise en avant, ou aucune.'
           }</p><div class="gallery">
             ${album ? '' : `<button type="button" class="tile none ${picks.length ? '' : 'on'}" data-photo="">Sans photo</button>`}
             ${all
@@ -870,9 +912,7 @@ ${BAR}</table>`;
                   <button type="button" data-photo="${esc(url)}"><img src="${esc(url)}" alt="Photo" loading="lazy"><b>${rank < 0 ? '+' : '✓'}</b></button>
                   ${album && rank >= 0 ? `<button type="button" class="star" data-cover="${esc(url)}">${rank ? '☆ Mettre en avant' : '★ En avant'}</button>` : ''}</div>`;
               })
-              .join('')}</div>
-            <label>Ajouter une autre image (coller son adresse)<input type="url" id="address"></label>
-            <button type="button" class="button" id="addImage">+ Ajouter l’image</button>`;
+              .join('')}</div>`;
         };
 
         const show = index => {
@@ -904,9 +944,6 @@ ${BAR}</table>`;
           else if (cover) {
             picks = [cover, ...picks.filter(p => p !== cover)];
             gallery();
-          } else if (target.id === 'addImage') {
-            const address = dialog.querySelector('#address').value.trim();
-            if (/^https?:\/\//.test(address)) choose(address);
           }
         };
 
@@ -918,6 +955,7 @@ ${BAR}</table>`;
             item[type === 'albums' ? 'imgs' : 'img'] = picks.join('\n');
             item.photoChosen = draft.photoChosen;
           }
+          if (needsDate) setDate(item);
           if (isNew) sectionOf(type).items.push(item);
           render();
         };
@@ -954,7 +992,20 @@ ${BAR}</table>`;
         scrollTo(0, 0);
       }
 
+      // Adresse de la page « nouvelle campagne » de votre Pep's up (à renseigner une fois).
+      const CAMPAIGN_URL = '';
+      async function campaign() {
+        if (!total()) return notify('Ajoutez au moins un contenu avant de créer la campagne.');
+        try {
+          await navigator.clipboard.writeText(build());
+        } catch {
+          return notify('La copie a été refusée par le navigateur.');
+        }
+        if (CAMPAIGN_URL) window.open(CAMPAIGN_URL, '_blank', 'noopener');
+        notify('✓ Newsletter copiée : dans la campagne, choisissez l’éditeur HTML et collez-la.');
+      }
       const actions = {
+        campaign,
         go: ({ key }) => goTo(+key),
         next: () => goTo(step + 1),
         back: () => goTo(step - 1),
@@ -963,6 +1014,7 @@ ${BAR}</table>`;
             type,
             {
               ...NEW[type],
+              ...(type === 'events' ? { tag: 'Club' } : {}),
               ...(type === 'text' ? {} : { title: '' }),
               ...(type === 'text' ? { body: '' } : {}),
             },
