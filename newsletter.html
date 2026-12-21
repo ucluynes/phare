@@ -430,11 +430,31 @@
       const BAR = `<tr><td style="padding:0;"><table ${TB}><tr><td style="background-color:#f5c400;height:5px;font-size:0;line-height:0;">&nbsp;</td><td width="25%" style="background-color:#d4121c;height:5px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>`;
       const cell = (u, w, h, x) =>
         `<td ${x || ''} width="${w}" height="${h}" style="height:${h}px;background-color:#e9e9e9;${u ? `background-image:url(${esc(u)});` : ''}background-size:cover;background-position:center center;background-repeat:no-repeat;border:2px solid #ffffff;font-size:0;line-height:0;">&nbsp;</td>`;
+      // Format des images (hauteur/largeur), mesuré une fois ; une photo portrait est affichée plus étroite.
+      const RATIO = {};
+      const measure = url =>
+        url && !RATIO[url]
+          ? new Promise(done => {
+              const im = new Image();
+              im.onload = () => {
+                RATIO[url] = im.naturalHeight / im.naturalWidth || 1;
+                done(true);
+              };
+              im.onerror = () => done(false);
+              im.src = url;
+            })
+          : Promise.resolve(false);
+      const MAXH = 340;
+      const newsImg = u => {
+        const w = Math.min(560, Math.round(MAXH / (RATIO[u] || 0)));
+        const narrow = RATIO[u] && w < 560;
+        return `<img src="${esc(u)}" alt="" ${narrow ? `width="${w}"` : 'width="100%"'} style="display:block;${narrow ? `width:${w}px;max-width:100%;` : 'width:100%;'}height:auto;border-radius:4px;margin:4px 0 10px;">`;
+      };
       const R = {
         news: i =>
-          `<tr><td style="padding:16px 0;border-bottom:1px solid #e6e6e6;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${chip(i.tag)}${lab(i.date, '#d4121c')}</tr></table><div style="${O}font-size:18px;line-height:23px;font-weight:700;margin:6px 0 5px;">${i.img ? `<img src="${esc(i.img)}" alt="" width="100%" style="display:block;width:100%;height:auto;border-radius:4px;margin:4px 0 10px;">` : ''}${lnk(i.url, esc(i.title), 'color:#111111;font-weight:700;text-decoration:none;')}</div><div style="${F}font-size:14px;line-height:22px;color:#555555;">${nl(i.desc)}</div>${i.url ? `<div style="${F}font-size:13px;margin-top:8px;">${ul(i.url, 'Lire l’article')}</div>` : ''}</td></tr>`,
+          `<tr><td style="padding:16px 0;border-bottom:1px solid #e6e6e6;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${chip(i.tag)}${lab(i.date, '#d4121c')}</tr></table><div style="${O}font-size:18px;line-height:23px;font-weight:700;margin:6px 0 5px;">${i.img ? newsImg(i.img) : ''}${lnk(i.url, esc(i.title), 'color:#111111;font-weight:700;text-decoration:none;')}</div><div style="${F}font-size:14px;line-height:22px;color:#555555;">${nl(i.desc)}</div>${i.url ? `<div style="${F}font-size:13px;margin-top:8px;">${ul(i.url, 'Lire l’article →')}</div>` : ''}</td></tr>`,
         events: i =>
-          `<tr><td style="padding:16px 0;border-bottom:1px solid #e6e6e6;"><table ${TB}><tr><td width="62" style="vertical-align:top;"><table role="presentation" width="56" cellpadding="0" cellspacing="0" border="0" style="background-color:#111111;border-top:4px solid #f5c400;"><tr><td align="center" style="padding:6px 0 7px;"><div style="${F}font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#f5c400;">${esc(i.dow)}</div><div style="${O}font-size:26px;line-height:28px;font-weight:700;color:#ffffff;">${esc(i.day)}</div><div style="${F}font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#cccccc;">${esc(i.mon)}</div></td></tr></table></td><td style="padding-left:14px;vertical-align:top;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${chip(i.tag)}${lab(i.meta, '#888888')}</tr></table><div style="${O}font-size:17px;line-height:22px;font-weight:700;margin:6px 0 4px;">${lnk(i.url, esc(i.title), 'color:#111111;font-weight:700;text-decoration:none;')}</div><div style="${F}font-size:13.5px;line-height:21px;color:#555555;">${nl(i.desc)}</div><div style="${F}font-size:12px;color:#999999;margin-top:6px;">${i.url ? `${esc(i.pub)} · ${ul(i.url, 'Détails &amp; inscription')}` : ''}</div></td>${i.img ? `<td width="96" align="right" style="padding-left:12px;vertical-align:top;"><img src="${esc(i.img)}" alt="" width="96" style="display:block;width:96px;height:auto;border:0;border-radius:4px;"></td>` : ''}</tr></table></td></tr>`,
+          `<tr><td style="padding:16px 0;border-bottom:1px solid #e6e6e6;"><table ${TB}><tr><td width="62" style="vertical-align:top;"><table role="presentation" width="56" cellpadding="0" cellspacing="0" border="0" style="background-color:#111111;border-top:4px solid #f5c400;"><tr><td align="center" style="padding:6px 0 7px;"><div style="${F}font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#f5c400;">${esc(i.dow)}</div><div style="${O}font-size:26px;line-height:28px;font-weight:700;color:#ffffff;">${esc(i.day)}</div><div style="${F}font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#cccccc;">${esc(i.mon)}</div></td></tr></table></td><td style="padding-left:14px;vertical-align:top;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${chip(i.tag)}${lab(i.meta, '#888888')}</tr></table><div style="${O}font-size:17px;line-height:22px;font-weight:700;margin:6px 0 4px;">${lnk(i.url, esc(i.title), 'color:#111111;font-weight:700;text-decoration:none;')}</div><div style="${F}font-size:13.5px;line-height:21px;color:#555555;">${nl(i.desc)}</div><div style="${F}font-size:12px;color:#999999;margin-top:6px;">${i.url ? `${esc(i.pub)} · ${ul(i.url, 'Détails &amp; inscription →')}` : ''}</div></td>${i.img ? `<td width="96" align="right" style="padding-left:12px;vertical-align:top;"><img src="${esc(i.img)}" alt="" width="96" style="display:block;width:96px;height:auto;border:0;border-radius:4px;"></td>` : ''}</tr></table></td></tr>`,
         albums: i => {
           const m = (i.imgs || '')
               .split('\n')
@@ -444,7 +464,7 @@
           return `<tr><td style="padding:26px 28px 0;"><div style="${F}font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#d4121c;">${esc(i.date)}${n ? ` · ${n} photos` : ''}</div><div style="${O}font-size:18px;line-height:23px;font-weight:700;margin:5px 0 9px;color:#111111;">${esc(i.title)}</div><table ${TB} style="width:100%;border-collapse:collapse;table-layout:fixed;"><tr>${cell(m[0], '66%', 200, 'rowspan="2"')}${cell(m[1], '34%', 98)}</tr><tr>${cell(m[2], '34%', 98)}</tr></table><div style="${F}font-size:13px;margin-top:8px;">${ul(i.url, n ? `Voir les ${n} photos →` : 'Voir l’album →')}</div></td></tr>`;
         },
         rdv: i =>
-          `<tr><td style="padding:28px 28px 0;"><table ${TB} style="background-color:#fff8d6;border-left:6px solid #f5c400;"><tr><td style="padding:22px 24px;"><div style="${F}font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#d4121c;">${esc(i.kicker)}</div><div style="${O}font-size:22px;line-height:28px;font-weight:700;color:#111111;margin:6px 0;">${esc(i.title)}</div><div style="${F}font-size:14.5px;line-height:23px;color:#444444;">${nl(i.desc)}</div>${i.url ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;"><tr><td style="background-color:#111111;border-radius:4px;padding:11px 20px;">${lnk(i.url, esc(i.btn), F + 'font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;')}</td></tr></table>` : ''}</td></tr></table></td></tr>`,
+          `<tr><td style="padding:28px 28px 0;"><table ${TB} style="background-color:#fff8d6;border-left:6px solid #f5c400;"><tr><td style="padding:22px 24px;"><div style="${F}font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#d4121c;">${esc(i.kicker)}</div><div style="${O}font-size:22px;line-height:28px;font-weight:700;color:#111111;margin:6px 0;">${esc(i.title)}</div><div style="${F}font-size:14.5px;line-height:23px;color:#444444;">${nl(i.desc)}</div>${i.url ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;"><tr><td style="background-color:#111111;border-radius:4px;padding:11px 20px;">${lnk(i.url, esc(i.btn) + ' →', F + 'font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;')}</td></tr></table>` : ''}</td></tr></table></td></tr>`,
         text: i =>
           `<tr><td style="padding:16px 28px 0;${F}font-size:15px;line-height:25px;color:#444444;">${nl(i.body)}</td></tr>`,
       };
@@ -488,7 +508,7 @@
 <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;margin:0 auto;background-color:#ffffff;">
 ${BAR}<tr><td style="padding:34px 28px 0;"><div style="${F}font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#d4121c;">${esc(S.label)}</div><div style="${O}font-size:40px;line-height:42px;font-weight:700;letter-spacing:-1px;color:#111111;margin:10px 0 12px;">${esc(S.title)}</div><div style="${F}font-size:16px;line-height:26px;color:#555555;">${nl(S.intro)}</div></td></tr>
 ${stats}${V().map(sec).join('\n')}
-<tr><td align="center" style="padding:44px 28px 32px;"><div style="${O}font-size:22px;line-height:28px;font-weight:700;color:#111111;text-align:center;">${esc(S.foot)}</div><div style="${F}font-size:13.5px;line-height:23px;color:#777777;margin-top:10px;text-align:center;"><a href="https://www.ucluynes.fr/articles/actualites" style="color:#111111;text-decoration:underline;">Actualités</a> · <a href="https://www.ucluynes.fr/articles/evenements" style="color:#111111;text-decoration:underline;">Événements</a> · <a href="https://www.ucluynes.fr/articles/albums-photos-publics" style="color:#111111;text-decoration:underline;">Albums photos</a><br>Union Cycliste de Luynes · ucluynes.fr</div></td></tr>
+<tr><td align="center" style="padding:44px 28px 32px;"><div style="${O}font-size:22px;line-height:28px;font-weight:700;color:#111111;text-align:center;">${esc(S.foot)}</div><div style="${F}font-size:13.5px;line-height:23px;color:#777777;margin-top:10px;text-align:center;"><a href="https://www.ucluynes.fr/articles/actualites" style="color:#111111;text-decoration:underline;">Actualités</a> · <a href="https://www.ucluynes.fr/articles/evenements" style="color:#111111;text-decoration:underline;">Événements</a> · <a href="https://www.ucluynes.fr/articles/albums-photos-publics" style="color:#111111;text-decoration:underline;">Albums photos</a><br>Union Cycliste de Luynes · <a href="https://www.ucluynes.fr" style="color:#777777;text-decoration:underline;">ucluynes.fr</a></div></td></tr>
 ${BAR}</table>`;
       }
       const fd = d => {
@@ -779,7 +799,7 @@ ${BAR}</table>`;
         $('#footer').innerHTML =
           (step ? button('back', '‹ Retour') : '<span></span>') +
           (current.id === 'result'
-            ? button('copy', 'Copier la newsletter', 'button') + button('campaign', '✉ Créer la campagne', 'button primary')
+            ? button('copy', '✓ Copier la newsletter', 'button primary')
             : button('next', step ? '✓ Valider et continuer' : 'Commencer ›', 'button primary'));
 
         if (shop) choices(current.id).forEach(item => loadPhotos(current.id, item));
@@ -831,6 +851,7 @@ ${BAR}</table>`;
             // Actualités et événements : l'image mise en avant, ou rien.
             item.photos = isPhoto(cover) ? [cover] : [];
             if (!item.photoChosen) item.img = item.photos[0] || '';
+            await measure(item.img);
           }
           render();
         })();
@@ -898,10 +919,10 @@ ${BAR}</table>`;
           const box = dialog.querySelector('#gallery');
           if (!box) return;
           const album = type === 'albums';
-          const all = [...new Set([...picks, ...(item.photos || [])])];
+          const all = [...new Set([...(item.photos || []), ...picks])];
           box.innerHTML = `<p class="lead">${
             album
-              ? 'Choisissez jusqu’à 3 photos. ★ désigne la grande photo mise en avant.'
+              ? 'Choisissez jusqu’à 3 photos. Le numéro donne l’ordre dans le mail : la n°1 est la grande photo.'
               : 'Afficher l’image mise en avant, ou aucune.'
           }</p><div class="gallery">
             ${album ? '' : `<button type="button" class="tile none ${picks.length ? '' : 'on'}" data-photo="">Sans photo</button>`}
@@ -909,7 +930,7 @@ ${BAR}</table>`;
               .map(url => {
                 const rank = picks.indexOf(url);
                 return `<div class="tile ${rank < 0 ? '' : 'on'}">
-                  <button type="button" data-photo="${esc(url)}"><img src="${esc(url)}" alt="Photo" loading="lazy"><b>${rank < 0 ? '+' : '✓'}</b></button>
+                  <button type="button" data-photo="${esc(url)}"><img src="${esc(url)}" alt="Photo" loading="lazy"><b>${rank < 0 ? '+' : album ? rank + 1 : '✓'}</b></button>
                   ${album && rank >= 0 ? `<button type="button" class="star" data-cover="${esc(url)}">${rank ? '☆ Mettre en avant' : '★ En avant'}</button>` : ''}</div>`;
               })
               .join('')}</div>`;
@@ -992,20 +1013,7 @@ ${BAR}</table>`;
         scrollTo(0, 0);
       }
 
-      // Adresse de la page « nouvelle campagne » de votre Pep's up (à renseigner une fois).
-      const CAMPAIGN_URL = '';
-      async function campaign() {
-        if (!total()) return notify('Ajoutez au moins un contenu avant de créer la campagne.');
-        try {
-          await navigator.clipboard.writeText(build());
-        } catch {
-          return notify('La copie a été refusée par le navigateur.');
-        }
-        if (CAMPAIGN_URL) window.open(CAMPAIGN_URL, '_blank', 'noopener');
-        notify('✓ Newsletter copiée : dans la campagne, choisissez l’éditeur HTML et collez-la.');
-      }
       const actions = {
-        campaign,
         go: ({ key }) => goTo(+key),
         next: () => goTo(step + 1),
         back: () => goTo(step - 1),
