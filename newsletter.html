@@ -846,7 +846,6 @@ ${BAR}</table>`;
           if (type === 'albums') {
             item.photos = albumPhotos(html, cover);
             item.count = item.photos.length || '';
-            item.imgs ||= item.photos.slice(0, 3).join('\n');
           } else {
             // Actualités et événements : l'image mise en avant, ou rien.
             item.photos = isPhoto(cover) ? [cover] : [];
@@ -920,20 +919,34 @@ ${BAR}</table>`;
           if (!box) return;
           const album = type === 'albums';
           const all = [...new Set([...(item.photos || []), ...picks])];
-          box.innerHTML = `<p class="lead">${
-            album
-              ? 'Choisissez jusqu’à 3 photos. Le numéro donne l’ordre dans le mail : la n°1 est la grande photo.'
-              : 'Afficher l’image mise en avant, ou aucune.'
-          }</p><div class="gallery">
-            ${album ? '' : `<button type="button" class="tile none ${picks.length ? '' : 'on'}" data-photo="">Sans photo</button>`}
-            ${all
-              .map(url => {
-                const rank = picks.indexOf(url);
-                return `<div class="tile ${rank < 0 ? '' : 'on'}">
-                  <button type="button" data-photo="${esc(url)}"><img src="${esc(url)}" alt="Photo" loading="lazy"><b>${rank < 0 ? '+' : album ? rank + 1 : '✓'}</b></button>
-                  ${album && rank >= 0 ? `<button type="button" class="star" data-cover="${esc(url)}">${rank ? '☆ Mettre en avant' : '★ En avant'}</button>` : ''}</div>`;
-              })
-              .join('')}</div>`;
+          const key = all.join('|');
+          if (box.dataset.key !== key) {
+            box.dataset.key = key;
+            box.innerHTML = `<p class="lead">${
+              album
+                ? 'Choisissez jusqu’à 3 photos. Le numéro donne l’ordre dans le mail : la n°1 est la grande photo.'
+                : 'Afficher l’image mise en avant, ou aucune.'
+            }</p><div class="gallery">
+              ${album ? '' : '<button type="button" class="tile none" data-photo="">Sans photo</button>'}
+              ${all
+                .map(
+                  url => `<div class="tile" data-url="${esc(url)}">
+                  <button type="button" data-photo="${esc(url)}"><img src="${esc(url)}" alt="Photo" loading="lazy"><b></b></button>
+                  ${album ? `<button type="button" class="star" data-cover="${esc(url)}"></button>` : ''}</div>`,
+                )
+                .join('')}</div>`;
+          }
+          box.querySelector('.tile.none')?.classList.toggle('on', !picks.length);
+          box.querySelectorAll('.tile[data-url]').forEach(tile => {
+            const rank = picks.indexOf(tile.dataset.url);
+            tile.classList.toggle('on', rank >= 0);
+            tile.querySelector('b').textContent = rank < 0 ? '+' : album ? rank + 1 : '✓';
+            const star = tile.querySelector('.star');
+            if (star) {
+              star.hidden = rank < 0;
+              star.textContent = rank ? '☆ Mettre en avant' : '★ En avant';
+            }
+          });
         };
 
         const show = index => {
