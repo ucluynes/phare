@@ -1068,6 +1068,7 @@ ${BAR}</table>`;
 
       async function importFeeds(files) {
         await imp(files);
+        adopt();
         pool.sort((a, b) => a.ts - b.ts);
         render();
       }
@@ -1095,7 +1096,80 @@ ${BAR}</table>`;
         if (total()) event.preventDefault();
       });
 
+      // ---------- Sauvegarde locale de la session ----------
+
+      const KEY = 'ucl-newsletter-session';
+      let autosave = false;
+      let timer;
+      const toJSON = () =>
+        JSON.stringify({ at: Date.now(), step, S }, (key, value) => (key === 'loading' ? undefined : value));
+      function save() {
+        if (!autosave) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          try {
+            if (total() || S.intro || step) localStorage.setItem(KEY, toJSON());
+          } catch {
+            // Stockage indisponible : on continue sans sauvegarde.
+          }
+        }, 300);
+      }
+      /** Un contenu restauré redevient « le même » que celui du site, pour rester coché. */
+      function adopt() {
+        for (const section of S.sections) {
+          section.items.forEach((item, index) => {
+            const entry = item.url && pool.find(e => e.k === section.type && e.it !== item && e.it.url === item.url);
+            if (entry) {
+              entry.it = item;
+              section.items[index] = item;
+            }
+          });
+        }
+      }
+      const baseRender = render;
+      render = function () {
+        baseRender();
+        save();
+      };
+      document.addEventListener('input', save);
+
+      function askResume() {
+        let saved = null;
+        try {
+          saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+        } catch {
+          // Sauvegarde illisible : on l'ignore.
+        }
+        const count = saved?.S?.sections?.reduce((sum, section) => sum + section.items.length, 0) || 0;
+        if (!saved || (!count && !saved.step)) {
+          autosave = true;
+          return;
+        }
+        const dialog = document.createElement('dialog');
+        const when = new Date(saved.at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+        dialog.innerHTML = `<form method="dialog"><h2>Reprendre votre travail ?</h2>
+          <p class="lead">Une session du ${when} a été enregistrée : ${count} contenu${count > 1 ? 's' : ''} choisi${count > 1 ? 's' : ''}.</p>
+          <div class="actions"><button class="button" value="new">Recommencer</button>
+          <button class="button primary" value="resume">Reprendre</button></div></form>`;
+        dialog.oncancel = event => event.preventDefault();
+        dialog.onclose = () => {
+          if (dialog.returnValue === 'resume') {
+            Object.assign(S, saved.S);
+            step = Math.min(saved.step || 0, STEPS.length - 1);
+            adopt();
+          } else {
+            localStorage.removeItem(KEY);
+          }
+          autosave = true;
+          dialog.remove();
+          render();
+        };
+        document.body.append(dialog);
+        dialog.showModal();
+      }
+
       render();
+      askResume();
       load();
     </script>
   </body>
