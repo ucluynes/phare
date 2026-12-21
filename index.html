@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Générateur de newsletter UCL</title>
+<style>
+:root{--y:#f5c400;--r:#d4121c;--k:#111;--bg:#f1f2f5;--b:#e3e5ea;--m:#6b7280}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--k);display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--k);color:#fff;flex-wrap:wrap}
+header i{width:8px;height:24px;border-radius:3px;background:linear-gradient(var(--y) 70%,var(--r) 70%)}header b{font-size:16px}header span{opacity:.55;font-size:13px}.sp{flex:1}
+nav{display:none;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--b)}nav .btn{flex:1}nav .on{background:var(--k);color:#fff;border-color:var(--k)}
+#app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(270px,.8fr) minmax(360px,1.2fr) minmax(400px,1.3fr);gap:16px;padding:16px;max-width:2200px;width:100%;margin:0 auto}
+.panel{overflow:auto;min-height:0;padding:2px 4px 20px 2px}
+.card{background:#fff;border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0000000d}
+h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--m)}
+input,textarea{width:100%;border:1px solid var(--b);border-radius:9px;padding:8px 10px;font:inherit;background:#fff;margin:0 0 7px;transition:.15s}
+input:focus,textarea:focus{outline:none;border-color:var(--k);box-shadow:0 0 0 3px #f5c40066}
+input[type=checkbox]{width:auto;margin:0 6px 0 0;accent-color:var(--k)}
+.btn{border:1px solid var(--b);background:#fff;border-radius:9px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--k);transform:translateY(-1px)}.btn.pri{background:var(--k);color:#fff;border-color:var(--k)}.btn.pri:hover{background:#333}
+.btns{display:flex;flex-wrap:wrap;gap:6px}.btns .btn{font-weight:500}
+.ib{border:0;background:transparent;border-radius:7px;width:28px;height:28px;cursor:pointer;color:var(--m);font-size:14px}.ib:hover{background:#eceef2;color:var(--k)}
+.drop{display:block;text-align:center;padding:18px 10px;border:2px dashed var(--b);border-radius:12px;color:var(--m);cursor:pointer;margin-bottom:8px;transition:.15s}.drop:hover{border-color:var(--y);background:#fffbe6;color:var(--k)}
+.pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:#f1f2f5;white-space:nowrap}
+.tag{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:5px;white-space:nowrap}
+.hd{display:flex;align-items:center;gap:8px}.gr{cursor:grab;color:#b4b8c2;font-size:17px;padding:0 3px;user-select:none}.gr:hover{color:var(--k)}
+.bare{border:1px solid transparent;background:transparent;font-weight:700;font-size:15px;margin:0}.bare:hover{border-color:var(--b)}.sub{font-weight:400;font-size:13px;color:var(--m);margin:4px 0 6px}
+.it{border:1px solid var(--b);border-radius:11px;margin:8px 0;background:#fff;transition:.15s}.it:hover{border-color:#c9ccd4}.it .hd{padding:8px 10px}
+.ttl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-weight:600}
+.ed{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:4px 12px 10px;border-top:1px solid var(--b)}.ed .w{grid-column:1/-1}
+.ed label{display:block;font-size:11px;font-weight:600;color:var(--m);margin:8px 0 3px}
+.over{outline:3px solid var(--y);outline-offset:1px}.drag{opacity:.4}
+.add{width:100%;border-style:dashed;color:var(--m);margin-top:4px}
+.pl{display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:9px;cursor:pointer}.pl:hover{background:#fffbe6}.pl.done{opacity:.4}.pl small{color:var(--m)}.pl b{width:18px;text-align:center}
+.empty{text-align:center;color:var(--m);padding:22px 8px}
+.tool{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+#pvw{margin:0 auto;width:100%;height:calc(100% - 48px);transition:width .25s;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--b);box-shadow:0 6px 24px #00000014}
+#pv{width:100%;height:100%;border:0}#pvw.m{width:390px;max-width:100%}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--k);color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none}#toast.on{opacity:1}
+@media(max-width:1180px){#app{grid-template-columns:1fr}nav{display:flex}.panel{display:none}body[data-t=a] #pa,body[data-t=b] #pb,body[data-t=c] #pc{display:block}#pvw{height:calc(100% - 48px)}}
+@media(max-width:560px){.ed{grid-template-columns:1fr}header span{display:none}}
+</style></head><body data-t="b">
+<header><i></i><b>Newsletter UCL</b><span>Union Cycliste de Luynes</span><div class="sp"></div><button class="btn" id="dl">⬇ Télécharger</button><button class="btn pri" id="cp">Copier le HTML</button></header>
+<nav><button class="btn" data-tab="a">⚙ Réglages</button><button class="btn" data-tab="b">🧱 Structure</button><button class="btn" data-tab="c">👁 Aperçu</button></nav>
+<div id="app">
+<aside class="panel" id="pa">
+<div class="card"><h3>En-tête</h3><input data-k="label" placeholder="Surtitre"><input data-k="title" placeholder="Titre"><textarea data-k="intro" rows="3" placeholder="Introduction"></textarea><input data-k="preheader" placeholder="Texte d’aperçu (préheader)"><input data-k="foot" placeholder="Message de fin"><label><input type="checkbox" data-k="stats">Afficher le bandeau de chiffres clés</label></div>
+<div class="card"><h3>Importer les flux RSS</h3><label class="drop" id="dz"><input type="file" id="fi" multiple accept=".rss,.xml,text/xml" hidden>📥 Déposer ou choisir les fichiers RSS<br><small>actualites · evenements · albums-photos-publics</small></label></div>
+<div class="card"><h3>Éléments disponibles</h3><input type="month" id="mo"><input id="q" placeholder="🔎 Rechercher…"><button class="btn pri" id="addall" style="width:100%;margin-bottom:8px">Tout ajouter pour la période</button><div id="pool"></div></div>
+</aside>
+<main class="panel" id="pb"><div class="card"><h3>Ajouter une section</h3><div class="btns"><button class="btn" data-a="as" data-t="rdv">⭐ Rendez-vous</button><button class="btn" data-a="as" data-t="news">📰 Actualités</button><button class="btn" data-a="as" data-t="events">📅 Événements</button><button class="btn" data-a="as" data-t="albums">📷 Albums</button><button class="btn" data-a="as" data-t="text">✏️ Texte</button></div></div><div id="st"></div></main>
+<section class="panel" id="pc"><div class="tool"><button class="btn on" data-dev="d">🖥 Ordinateur</button><button class="btn" data-dev="m">📱 Mobile</button></div><div id="pvw"><iframe id="pv"></iframe></div></section>
+</div><div id="toast"></div>
+<script>
+const F="font-family:'Figtree',Arial,Helvetica,sans-serif;",O="font-family:'Outfit','Trebuchet MS',Arial,sans-serif;";
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),nl=s=>esc(s).replace(/\n/g,'<br>');
+const S={label:'Newsletter · Novembre 2026',title:'Le récap de l’UCL',intro:'Toutes les actualités, tous les événements et tous les albums photos publiés sur le site de l’Union Cycliste de Luynes.',preheader:'',foot:'Merci à toutes et à tous !',stats:true,
+sections:[{type:'news',title:'Actualités',sub:'',items:[]},{type:'events',title:'Événements',sub:'',items:[]},{type:'albums',title:'Albums photos',sub:'',items:[]}]};
+let pool=[];
+const FD={news:['tag','date','title','url','desc*'],events:['dow','day','mon','tag','meta','title','desc*','pub','url','img'],albums:['date','count','title','url','imgs*'],rdv:['kicker','title','desc*','url','btn'],text:['body*']};
+const NEW={news:{tag:'Actu',date:'',title:'Nouvel élément',url:'',desc:''},events:{dow:'Sam',day:'',mon:'',tag:'VTT',meta:'',title:'Nouvel événement',desc:'',pub:'',url:'',img:''},albums:{date:'',count:'',title:'Nouvel album',url:'',imgs:''},rdv:{kicker:'Prochain rendez-vous',title:'Date · Titre',desc:'',url:'',btn:'Infos et inscription'},text:{body:'Votre texte…'}};
+const DT={news:'Actualités',events:'Événements',albums:'Albums photos',rdv:'',text:'Mot du bureau'};
+const tc=t=>{t=(t||'').toLowerCase();return /route/.test(t)?['#d4121c','#fff']:/solid|actu/.test(t)?['#1d6fb8','#fff']:/club|assembl/.test(t)?['#f5c400','#111']:['#111111','#fff']};
+const chip=t=>{const c=tc(t);return `<td style="background-color:${c[0]};border-radius:3px;padding:3px 8px;"><div style="${F}font-size:10px;line-height:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:${c[1]};">${esc(t)}</div></td>`};
+const lab=(t,c)=>`<td style="padding-left:8px;"><div style="${F}font-size:11px;line-height:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:${c};">${esc(t)}</div></td>`;
+const lnk=(u,t,s)=>`<a href="${esc(u)}" style="${s}">${t}</a>`,ul=(u,t)=>lnk(u,t,'color:#111111;font-weight:700;text-decoration:none;border-bottom:2px solid #f5c400;');
+const TB='role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
+const BAR=`<tr><td style="padding:0;"><table ${TB}><tr><td style="background-color:#f5c400;height:5px;font-size:0;line-height:0;">&nbsp;</td><td width="25%" style="background-color:#d4121c;height:5px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>`;
+const cell=(u,w,h,x)=>`<td ${x||''} width="${w}" height="${h}" style="height:${h}px;background-color:#e9e9e9;${u?`background-image:url(${esc(u)});`:''}background-size:cover;background-position:center center;background-repeat:no-repeat;border:2px solid #ffffff;font-size:0;line-height:0;">&nbsp;</td>`;
+const R={
+news:i=>`<tr><td style="padding:16px 0;border-bottom:1px solid #e6e6e6;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${chip(i.tag)}${lab(i.date,'#d4121c')}</tr></table><div style="${O}font-size:18px;line-height:23px;font-weight:700;margin:6px 0 5px;">${lnk(i.url,esc(i.title),'color:#111111;font-weight:700;text-decoration:none;')}</div><div style="${F}font-size:14px;line-height:22px;color:#555555;">${nl(i.desc)}</div><div style="${F}font-size:13px;margin-top:8px;">${ul(i.url,'Lire l’article')}</div></td></tr>`,
+events:i=>`<tr><td style="padding:16px 0;border-bottom:1px solid #e6e6e6;"><table ${TB}><tr><td width="62" style="vertical-align:top;"><table role="presentation" width="56" cellpadding="0" cellspacing="0" border="0" style="background-color:#111111;border-top:4px solid #f5c400;"><tr><td align="center" style="padding:6px 0 7px;"><div style="${F}font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#f5c400;">${esc(i.dow)}</div><div style="${O}font-size:26px;line-height:28px;font-weight:700;color:#ffffff;">${esc(i.day)}</div><div style="${F}font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#cccccc;">${esc(i.mon)}</div></td></tr></table></td><td style="padding-left:14px;vertical-align:top;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${chip(i.tag)}${lab(i.meta,'#888888')}</tr></table><div style="${O}font-size:17px;line-height:22px;font-weight:700;margin:6px 0 4px;">${lnk(i.url,esc(i.title),'color:#111111;font-weight:700;text-decoration:none;')}</div><div style="${F}font-size:13.5px;line-height:21px;color:#555555;">${nl(i.desc)}</div><div style="${F}font-size:12px;color:#999999;margin-top:6px;">${esc(i.pub)} · ${ul(i.url,'Détails &amp; inscription')}</div></td>${i.img?`<td width="96" align="right" style="padding-left:12px;vertical-align:top;"><img src="${esc(i.img)}" alt="" width="96" style="display:block;width:96px;height:auto;border:0;border-radius:4px;"></td>`:''}</tr></table></td></tr>`,
+albums:i=>{const m=(i.imgs||'').split('\n').map(x=>x.trim()).filter(Boolean),n=parseInt(i.count)||0;return `<tr><td style="padding:26px 28px 0;"><div style="${F}font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#d4121c;">${esc(i.date)}${n?` · ${n} photos`:''}</div><div style="${O}font-size:18px;line-height:23px;font-weight:700;margin:5px 0 9px;color:#111111;">${esc(i.title)}</div><table ${TB} style="width:100%;border-collapse:collapse;table-layout:fixed;"><tr>${cell(m[0],'66%',200,'rowspan="2"')}${cell(m[1],'34%',98)}</tr><tr>${cell(m[2],'34%',98)}</tr></table><div style="${F}font-size:13px;margin-top:8px;">${ul(i.url,n?`Voir les ${n} photos →`:'Voir l’album →')}</div></td></tr>`},
+rdv:i=>`<tr><td style="padding:28px 28px 0;"><table ${TB} style="background-color:#fff8d6;border-left:6px solid #f5c400;"><tr><td style="padding:22px 24px;"><div style="${F}font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#d4121c;">${esc(i.kicker)}</div><div style="${O}font-size:22px;line-height:28px;font-weight:700;color:#111111;margin:6px 0;">${esc(i.title)}</div><div style="${F}font-size:14.5px;line-height:23px;color:#444444;">${nl(i.desc)}</div>${i.url?`<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;"><tr><td style="background-color:#111111;border-radius:4px;padding:11px 20px;">${lnk(i.url,esc(i.btn),F+'font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;')}</td></tr></table>`:''}</td></tr></table></td></tr>`,
+text:i=>`<tr><td style="padding:16px 28px 0;${F}font-size:15px;line-height:25px;color:#444444;">${nl(i.body)}</td></tr>`};
+function sec(s){let h=s.title?`<tr><td style="padding:44px 28px 8px;"><div style="${O}font-size:26px;line-height:30px;font-weight:700;letter-spacing:-0.3px;color:#111111;border-left:6px solid #f5c400;padding-left:14px;">${esc(s.title)}</div>${s.sub?`<div style="${F}font-size:13px;color:#777777;margin-top:4px;">${esc(s.sub)}</div>`:''}</td></tr>`:'';
+ const r=s.items.map(R[s.type=='events'?'events':s.type]||R.news).join('');
+ return h+(s.type=='news'||s.type=='events'?`<tr><td style="padding:0 28px;"><table ${TB}>${r}</table></td></tr>`:r)}
+const cnt=t=>S.sections.filter(s=>s.type==t).reduce((a,s)=>a+s.items.length,0);
+function build(){const ph=S.sections.filter(s=>s.type=='albums').reduce((a,s)=>a+s.items.reduce((b,i)=>b+(parseInt(i.count)||0),0),0);
+ const st=[[cnt('news'),'Actualités'],[cnt('events'),'Événements'],[cnt('albums'),'Albums'],[ph,'Photos']].filter(x=>x[0]>0);
+ const stats=S.stats&&st.length?`<tr><td style="padding:28px 28px 0;"><table ${TB} style="background-color:#111111;"><tr>${st.map((x,k)=>`<td align="center" style="padding:18px 6px;${k<st.length-1?'border-right:1px solid #333333;':''}"><div style="${O}font-size:32px;line-height:32px;font-weight:700;color:#f5c400;">${x[0]}</div><div style="${F}font-size:10.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#cccccc;margin-top:6px;">${x[1]}</div></td>`).join('')}</tr></table></td></tr>`:'';
+ return `<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">${esc(S.preheader)}</div>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&amp;family=Outfit:wght@600;700&amp;display=swap" rel="stylesheet">
+<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;margin:0 auto;background-color:#ffffff;">
+${BAR}<tr><td style="padding:34px 28px 0;"><div style="${F}font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#d4121c;">${esc(S.label)}</div><div style="${O}font-size:40px;line-height:42px;font-weight:700;letter-spacing:-1px;color:#111111;margin:10px 0 12px;">${esc(S.title)}</div><div style="${F}font-size:16px;line-height:26px;color:#555555;">${nl(S.intro)}</div></td></tr>
+${stats}${S.sections.map(sec).join('\n')}
+<tr><td align="center" style="padding:44px 28px 32px;"><div style="${O}font-size:22px;line-height:28px;font-weight:700;color:#111111;text-align:center;">${esc(S.foot)}</div><div style="${F}font-size:13.5px;line-height:23px;color:#777777;margin-top:10px;text-align:center;"><a href="https://www.ucluynes.fr/articles/actualites" style="color:#111111;text-decoration:underline;">Actualités</a> · <a href="https://www.ucluynes.fr/articles/evenements" style="color:#111111;text-decoration:underline;">Événements</a> · <a href="https://www.ucluynes.fr/articles/albums-photos-publics" style="color:#111111;text-decoration:underline;">Albums photos</a><br>Union Cycliste de Luynes · ucluynes.fr</div></td></tr>
+${BAR}</table>`}
+let tm;const prev=()=>{clearTimeout(tm);tm=setTimeout(()=>$('#pv').srcdoc='<body style="margin:0;background:#eee">'+build(),150)};
+const TL={news:'📰 Actualités',events:'📅 Événements',albums:'📷 Albums',rdv:'⭐ Rendez-vous',text:'✏️ Texte'};
+const LB={tag:'Étiquette',date:'Date',title:'Titre',url:'Lien',desc:'Description',dow:'Jour',day:'N°',mon:'Mois',meta:'Horaire',pub:'Publication',img:'Image (URL)',count:'Nb de photos',imgs:'Images (1 URL par ligne, 3 max)',kicker:'Surtitre',btn:'Texte du bouton',body:'Texte'};
+const WD=new Set(['title','url','desc','img','imgs','body','pub','meta','date','kicker','btn']);
+const sum=(s,i)=>s.type=='events'?`${i.dow||''} ${i.day||''} ${i.mon||''} · ${i.title}`:(i.title||(i.body||'').slice(0,70));
+const ym=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const ED=(s,a,i,b)=>`<div class="ed">${FD[s.type].map(k=>{const t=k.endsWith('*'),f=k.replace('*','');return `<div class="${t||WD.has(f)?'w':''}"><label>${LB[f]}</label>${t?'<textarea rows="3"':'<input'} data-f="${f}" data-s="${a}" data-i="${b}" ${t?'>'+esc(i[f])+'</textarea>':`value="${esc(i[f])}">`}</div>`}).join('')}</div>`;
+const IB=(a,s,i,d,t,l)=>`<button class="ib" title="${t}" data-a="${a}" data-s="${s}" ${i!=null?`data-i="${i}"`:''} ${d?`data-d="${d}"`:''}>${l}</button>`;
+function draw(){$('#st').innerHTML=S.sections.length?S.sections.map((s,a)=>`<div class="card sec" data-sd="${a}"><div class="hd"><span class="gr" draggable="true" data-ds="${a}" title="Glisser pour déplacer">⠿</span><span class="pill">${TL[s.type]}</span><input class="bare" data-g="title" data-s="${a}" value="${esc(s.title)}" placeholder="Titre de la section">${IB('sm',a,null,-1,'Monter','↑')}${IB('sm',a,null,1,'Descendre','↓')}${IB('sd',a,null,0,'Supprimer la section','🗑')}</div>
+<input class="bare sub" data-g="sub" data-s="${a}" value="${esc(s.sub)}" placeholder="Sous-titre (optionnel)">
+<div class="body" data-sb="${a}">${s.items.map((i,b)=>{const c=tc(i.tag);return `<div class="it" data-it="${a}:${b}"><div class="hd"><span class="gr" draggable="true" data-di="${a}:${b}" title="Glisser pour déplacer">⠿</span>${s.type=='news'||s.type=='events'?`<span class="tag" style="background:${c[0]};color:${c[1]}">${esc(i.tag)}</span>`:''}<div class="ttl" data-a="io" data-s="${a}" data-i="${b}">${esc(sum(s,i))}</div>${IB('io',a,b,0,'Modifier','✎')}${IB('mv',a,b,0,'Vers la section suivante','⇩')}${IB('id',a,b,0,'Retirer','✕')}</div>${i._o?ED(s,a,i,b):''}</div>`}).join('')}</div>
+<button class="btn add" data-a="ia" data-s="${a}">＋ Ajouter un élément</button></div>`).join(''):'<div class="empty card">Aucune section.<br>Ajoutez-en une ci-dessus, ou importez vos flux RSS puis « Tout ajouter ».</div>';prev()}
+function drawPool(){const m=$('#mo').value,q=($('#q').value||'').toLowerCase(),inS=u=>S.sections.some(x=>x.items.some(y=>y.url==u));
+ const l=pool.filter(p=>(!m||ym(p.ts)==m)&&p.it.title.toLowerCase().includes(q)).sort((a,b)=>b.ts-a.ts);
+ $('#pool').innerHTML=l.map(p=>{const d=inS(p.it.url);return `<div class="pl ${d?'done':''}" data-a="pa" data-p="${pool.indexOf(p)}"><span class="pill">${{news:'Actu',events:'Évén.',albums:'Album'}[p.k]}</span><span class="ttl">${esc(p.it.title)}</span><small>${fd(new Date(p.ts))}</small><b>${d?'✓':'＋'}</b></div>`}).join('')||'<div class="empty">Importez un flux RSS pour commencer.</div>';return l}
+function add(k,it){let s=S.sections.find(x=>x.type==k);if(!s){s={type:k,title:DT[k],sub:'',items:[]};S.sections.push(s)}
+ if(!S.sections.some(x=>x.items.some(y=>it.url&&y.url==it.url)))s.items.push({...it})}
+const fd=d=>{const m=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];return d.getDate()+(d.getDate()==1?'er':'')+' '+m[d.getMonth()]};
+const hh=d=>d.getHours()+'h'+String(d.getMinutes()).padStart(2,'0');
+const txt=h=>new DOMParser().parseFromString(h,'text/html').body.textContent.replace(/\s+/g,' ').trim();
+async function imp(files){for(const f of files){const x=new DOMParser().parseFromString(await f.text(),'text/xml'),c=x.querySelector('channel>link')?.textContent||'',k=/evenements/.test(c)?'events':/albums/.test(c)?'albums':'news';
+ x.querySelectorAll('item').forEach(n=>{const g=t=>n.getElementsByTagName(t)[0]?.textContent||'',pd=new Date(g('pubDate')),title=g('title').trim(),url=g('link'),desc=txt(g('description')).slice(0,230);let it,d=pd;
+ if(k=='events'){d=new Date(g('eventStartDate')||g('pubDate'));const r=desc.match(/RDV[^0-9]{0,8}(\d{1,2})\s*[hH]\s*(\d{0,2})/);
+  it={dow:d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','').replace(/^./,z=>z.toUpperCase()),day:d.getDate(),mon:d.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''),tag:/route/i.test(title)?'Route':/vtt/i.test(title)?'VTT':/télé|solid|bacchant/i.test(title)?'Solidaire':'Club',meta:r?'RDV '+r[1]+'h'+(r[2]||'00').padStart(2,'0'):'Départ '+hh(d),title,desc,pub:'Publié le '+fd(pd),url,img:n.getElementsByTagName('enclosure')[0]?.getAttribute('url')||''}}
+ else if(k=='albums')it={date:'Publié le '+fd(pd),count:'',title,url,imgs:''};
+ else it={tag:'Actu',date:'Publié le '+fd(pd),title,url,desc};
+ pool.push({k,it,ts:d.getTime()})})}drawPool()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,s=+b.dataset.s,i=+b.dataset.i,d=+b.dataset.d,mv=(arr,j,t)=>{if(j+t<0||j+t>=arr.length)return;[arr[j],arr[j+t]]=[arr[j+t],arr[j]]};
+ if(a=='as'){S.sections.push({type:b.dataset.t,title:DT[b.dataset.t],sub:'',items:b.dataset.t=='rdv'||b.dataset.t=='text'?[{...NEW[b.dataset.t]}]:[]})}
+ else if(a=='sm')mv(S.sections,s,d);else if(a=='sd')S.sections.splice(s,1);
+ else if(a=='ia')S.sections[s].items.push({...NEW[S.sections[s].type],_o:1});
+ else if(a=='im')mv(S.sections[s].items,i,d);else if(a=='id')S.sections[s].items.splice(i,1);
+ else if(a=='io')S.sections[s].items[i]._o=!S.sections[s].items[i]._o;
+ else if(a=='mv'){const t=S.sections.find((x,j)=>j!=s&&x.type==S.sections[s].type);if(t)t.items.push(S.sections[s].items.splice(i,1)[0])}
+ else if(a=='pa'){const p=pool[+b.dataset.p];add(p.k,p.it)}else return;draw();drawPool()});
+document.addEventListener('input',e=>{const t=e.target,D=t.dataset;if(D.k){S[D.k]=t.type=='checkbox'?t.checked:t.value}
+ else if(D.g)S.sections[+D.s][D.g]=t.value;else if(D.f)S.sections[+D.s].items[+D.i][D.f]=t.value;else return;prev()});
+$('#fi').onchange=e=>imp(e.target.files);$('#mo').onchange=drawPool;
+$('#addall').onclick=()=>{drawPool().forEach(p=>add(p.k,p.it));draw();drawPool();toast('Éléments ajoutés')};
+$('#cp').onclick=()=>navigator.clipboard.writeText(build()).then(()=>{toast('HTML copié ✔')});
+$('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build()],{type:'text/html'}));a.download='newsletter-ucl.html';a.click()};
+document.querySelectorAll('[data-k]').forEach(el=>{el.type=='checkbox'?el.checked=S[el.dataset.k]:el.value=S[el.dataset.k]});
+draw();drawPool();
+let dg=null;const SEL=()=>dg.t=='s'?'.sec':'.it,.body';
+document.addEventListener('dragstart',e=>{const h=e.target.closest?.('[data-ds],[data-di]');if(!h)return;const c=h.closest('.it,.sec'),v=h.dataset.di?h.dataset.di.split(':').map(Number):null;dg=v?{t:'i',s:v[0],i:v[1]}:{t:'s',s:+h.dataset.ds};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','x');e.dataTransfer.setDragImage(c,10,10);setTimeout(()=>c.classList.add('drag'),0)});
+document.addEventListener('dragover',e=>{if(!dg)return;const t=e.target.closest(SEL());if(!t)return;e.preventDefault();document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));t.classList.add('over')});
+document.addEventListener('drop',e=>{if(!dg)return;const t=e.target.closest(SEL());if(!t)return;e.preventDefault();
+ if(dg.t=='s'){const m=S.sections.splice(dg.s,1)[0];S.sections.splice(+t.dataset.sd,0,m)}
+ else{const src=S.sections[dg.s],it=src.items[dg.i];let ts,ti;if(t.dataset.it)[ts,ti]=t.dataset.it.split(':').map(Number);else{ts=+t.dataset.sb;ti=S.sections[ts].items.length}
+  const dst=S.sections[ts];if(dst.type==src.type){src.items.splice(dg.i,1);if(ts==dg.s&&ti>dg.i)ti--;dst.items.splice(ti,0,it)}}
+ dg=null;draw()});
+document.addEventListener('dragend',()=>{dg=null;document.querySelectorAll('.over,.drag').forEach(x=>x.classList.remove('over','drag'))});
+const dz=$('#dz');dz.ondragover=e=>e.preventDefault();dz.ondrop=e=>{e.preventDefault();imp(e.dataTransfer.files)};$('#q').oninput=drawPool;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]'),v=e.target.closest('[data-dev]');
+ if(t){document.body.dataset.t=t.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x==t))}
+ if(v){$('#pvw').classList.toggle('m',v.dataset.dev=='m');document.querySelectorAll('[data-dev]').forEach(x=>x.classList.toggle('on',x==v))}});
+document.querySelector('[data-tab=b]').classList.add('on');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
+</script></body></html>
