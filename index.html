@@ -43,8 +43,8 @@ input[type=checkbox]{width:auto;margin:0 6px 0 0;accent-color:var(--k)}
 <div id="app">
 <aside class="panel" id="pa">
 <div class="card"><h3>En-tête</h3><input data-k="label" placeholder="Surtitre"><input data-k="title" placeholder="Titre"><textarea data-k="intro" rows="3" placeholder="Introduction"></textarea><input data-k="preheader" placeholder="Texte d’aperçu (préheader)"><input data-k="foot" placeholder="Message de fin"><label><input type="checkbox" data-k="stats">Afficher le bandeau de chiffres clés</label></div>
-<div class="card"><h3>Importer les flux RSS</h3><label class="drop" id="dz"><input type="file" id="fi" multiple accept=".rss,.xml,text/xml" hidden>📥 Déposer ou choisir les fichiers RSS<br><small>actualites · evenements · albums-photos-publics</small></label></div>
-<div class="card"><h3>Éléments disponibles</h3><input type="month" id="mo"><input id="q" placeholder="🔎 Rechercher…"><button class="btn pri" id="addall" style="width:100%;margin-bottom:8px">Tout ajouter pour la période</button><div id="pool"></div></div>
+<div class="card"><h3>Données du site</h3><div id="ld" class="pill">⏳ Chargement…</div> <button class="btn" id="rl" style="margin-left:6px">↻ Actualiser</button><label class="drop" id="dz" style="display:none;margin-top:10px"><input type="file" id="fi" multiple accept=".rss,.xml,text/xml" hidden>Chargement automatique impossible : déposez ici les fichiers RSS</label></div>
+<div class="card"><h3>Éléments disponibles</h3><input type="month" id="mo"><input id="q" placeholder="🔎 Rechercher…"><button class="btn pri" id="addall" style="width:100%;margin-bottom:8px">Remplir avec la période</button><div id="pool"></div></div>
 </aside>
 <main class="panel" id="pb"><div class="card"><h3>Ajouter une section</h3><div class="btns"><button class="btn" data-a="as" data-t="rdv">⭐ Rendez-vous</button><button class="btn" data-a="as" data-t="news">📰 Actualités</button><button class="btn" data-a="as" data-t="events">📅 Événements</button><button class="btn" data-a="as" data-t="albums">📷 Albums</button><button class="btn" data-a="as" data-t="text">✏️ Texte</button></div></div><div id="st"></div></main>
 <section class="panel" id="pc"><div class="tool"><button class="btn on" data-dev="d">🖥 Ordinateur</button><button class="btn" data-dev="m">📱 Mobile</button></div><div id="pvw"><iframe id="pv"></iframe></div></section>
@@ -122,7 +122,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='pa'){const p=pool[+b.dataset.p];add(p.k,p.it)}else return;draw();drawPool()});
 document.addEventListener('input',e=>{const t=e.target,D=t.dataset;if(D.k){S[D.k]=t.type=='checkbox'?t.checked:t.value}
  else if(D.g)S.sections[+D.s][D.g]=t.value;else if(D.f)S.sections[+D.s].items[+D.i][D.f]=t.value;else return;prev()});
-$('#fi').onchange=e=>imp(e.target.files);$('#mo').onchange=drawPool;
+$('#fi').onchange=e=>imp(e.target.files).then(autoFill);$('#mo').onchange=autoFill;
 $('#addall').onclick=()=>{drawPool().forEach(p=>add(p.k,p.it));draw();drawPool();toast('Éléments ajoutés')};
 $('#cp').onclick=()=>navigator.clipboard.writeText(build()).then(()=>{toast('HTML copié ✔')});
 $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build()],{type:'text/html'}));a.download='newsletter-ucl.html';a.click()};
@@ -137,10 +137,25 @@ document.addEventListener('drop',e=>{if(!dg)return;const t=e.target.closest(SEL(
   const dst=S.sections[ts];if(dst.type==src.type){src.items.splice(dg.i,1);if(ts==dg.s&&ti>dg.i)ti--;dst.items.splice(ti,0,it)}}
  dg=null;draw()});
 document.addEventListener('dragend',()=>{dg=null;document.querySelectorAll('.over,.drag').forEach(x=>x.classList.remove('over','drag'))});
-const dz=$('#dz');dz.ondragover=e=>e.preventDefault();dz.ondrop=e=>{e.preventDefault();imp(e.dataTransfer.files)};$('#q').oninput=drawPool;
+const dz=$('#dz');dz.ondragover=e=>e.preventDefault();dz.ondrop=e=>{e.preventDefault();imp(e.dataTransfer.files).then(autoFill)};$('#q').oninput=drawPool;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]'),v=e.target.closest('[data-dev]');
  if(t){document.body.dataset.t=t.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x==t))}
  if(v){$('#pvw').classList.toggle('m',v.dataset.dev=='m');document.querySelectorAll('[data-dev]').forEach(x=>x.classList.toggle('on',x==v))}});
 document.querySelector('[data-tab=b]').classList.add('on');
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
+
+const FEEDS=['actualites','evenements','albums-photos-publics'].map(n=>`https://www.ucluynes.fr/${n}.rss`);
+const PX=[u=>u,u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://corsproxy.io/?'+encodeURIComponent(u)];
+async function get(u,any){for(const f of PX){try{const r=await fetch(f(u));if(!r.ok)continue;const t=await r.text();if(any||t.includes('<item>'))return t}catch(e){}}throw 0}
+function autoFill(){const m=$('#mo').value;S.sections.forEach(x=>{if(/news|events|albums/.test(x.type))x.items=[]});drawPool().forEach(p=>add(p.k,p.it));
+ if(m){const[y,n]=m.split('-'),t=new Date(y,n-1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});S.label='Newsletter · '+t[0].toUpperCase()+t.slice(1);document.querySelector('[data-k=label]').value=S.label}
+ draw();drawPool();enrich()}
+async function enrich(){for(const x of S.sections)if(x.type=='albums')for(const a of x.items){if(a.imgs||!a.url)continue;try{const h=await get(a.url,1),u=[...new Set(h.match(/https:\/\/cdn\.pepsup\.com\/resources\/images\/CLUBS\/[^"'\s)<>]+?\/PHOTO\/\d+\/\d+\.jpg/g)||[])];if(u.length){a.imgs=u.slice(0,3).join('\n');a.count=u.length;prev()}}catch(e){}}draw()}
+async function load(){const ld=$('#ld');ld.textContent='⏳ Chargement des flux…';pool=[];
+ const r=await Promise.allSettled(FEEDS.map(u=>get(u)));let ok=0;
+ for(const x of r)if(x.status=='fulfilled'){ok++;await imp([{text:async()=>x.value}])}
+ ld.textContent=ok==3?'✅ Flux à jour':ok?'⚠️ '+ok+'/3 flux chargés':'❌ Flux inaccessibles';$('#dz').style.display=ok==3?'none':'block';
+ if(ok)autoFill()}
+const d0=new Date();d0.setDate(1);d0.setMonth(d0.getMonth()-1);$('#mo').value=ym(d0.getTime());
+$('#rl').onclick=load;$('#addall').onclick=autoFill;load();
 </script></body></html>
